@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.core.content.edit
 
 data class DayStats(
     val dayLabel: String, // e.g., Mon
@@ -18,11 +19,47 @@ class SettingsManager(context: Context) {
 
     private fun getTodayDate(): String = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
-    // --- Blocked Apps Management ---
+
+    // --- Profession & Domain Preferences ---
+    fun setProfession(profession: Profession) {
+        prefs.edit { putString("user_profession", profession.name) }
+    }
+
+    fun getProfession(): Profession {
+        val name = prefs.getString("user_profession", Profession.COMPUTER_SCIENCE.name)
+        return try { Profession.valueOf(name!!) } catch (e: Exception) { Profession.COMPUTER_SCIENCE }
+    }
+
+    fun setSubTopic(subTopic: SubTopic) {
+        prefs.edit { putString("user_sub_topic", subTopic.name) }
+    }
+
+    fun getSubTopic(): SubTopic {
+        val name = prefs.getString("user_sub_topic", SubTopic.DSA.name)
+        return try { SubTopic.valueOf(name!!) } catch (e: Exception) { SubTopic.DSA }
+    }
+
+    fun setDifficulty(difficulty: Difficulty) {
+        prefs.edit { putString("user_difficulty", difficulty.name) }
+    }
+
+    fun getDifficulty(): Difficulty {
+        val name = prefs.getString("user_difficulty", Difficulty.MEDIUM.name)
+        return try { Difficulty.valueOf(name!!) } catch (e: Exception) { Difficulty.MEDIUM }
+    }
+
+    fun getNextQuestionIndex(key: String, totalSize: Int): Int {
+        if (totalSize <= 0) return 0
+        val current = prefs.getInt("q_index_$key", 0)
+        val next = (current + 1) % totalSize
+        prefs.edit { putInt("q_index_$key", next) }
+        return current
+    }
+
     fun setAppBlocked(packageName: String, blocked: Boolean) {
         val blockedApps = getBlockedApps().toMutableSet()
         if (blocked) blockedApps.add(packageName) else blockedApps.remove(packageName)
-        prefs.edit().putStringSet("blocked_apps", blockedApps).apply()
+        prefs.edit { putStringSet("blocked_apps", blockedApps) }
     }
 
     fun getBlockedApps(): Set<String> = prefs.getStringSet("blocked_apps", emptySet()) ?: emptySet()
@@ -39,25 +76,25 @@ class SettingsManager(context: Context) {
     // --- Penalty System ---
     fun setPenalty(packageName: String, minutes: Int) {
         val expiry = System.currentTimeMillis() + (minutes * 60 * 1000)
-        prefs.edit().putLong("penalty_$packageName", expiry).apply()
+        prefs.edit { putLong("penalty_$packageName", expiry) }
     }
 
     fun getPenaltyExpiry(packageName: String): Long = prefs.getLong("penalty_$packageName", 0)
 
     fun incrementWrongAnswers(packageName: String): Int {
         val count = prefs.getInt("wrong_$packageName", 0) + 1
-        prefs.edit().putInt("wrong_$packageName", count).apply()
+        prefs.edit { putInt("wrong_$packageName", count) }
         return count
     }
 
     fun resetWrongAnswers(packageName: String) {
-        prefs.edit().remove("wrong_$packageName").apply()
+        prefs.edit { remove("wrong_$packageName") }
     }
 
     // --- Session Management ---
     fun setSessionExpiry(packageName: String, minutes: Int) {
         val expiry = System.currentTimeMillis() + (minutes * 60 * 1000)
-        prefs.edit().putLong("session_$packageName", expiry).apply()
+        prefs.edit { putLong("session_$packageName", expiry) }
         incrementUnlockCount()
     }
 
@@ -67,19 +104,19 @@ class SettingsManager(context: Context) {
     }
 
     fun clearAllSessions() {
-        val editor = prefs.edit()
-        prefs.all.keys.filter { it.startsWith("session_") }.forEach { editor.remove(it) }
-        editor.apply()
+        prefs.edit {
+            prefs.all.keys.filter { it.startsWith("session_") }.forEach { remove(it) }
+        }
     }
 
     // --- Analytics & Stats ---
     fun incrementBlockedAttempt(packageName: String) {
         val today = getTodayDate()
         val key = "blocked_$today"
-        prefs.edit().putInt(key, prefs.getInt(key, 0) + 1).apply()
+        prefs.edit { putInt(key, prefs.getInt(key, 0) + 1) }
         
         val appKey = "blocked_app_$packageName"
-        prefs.edit().putInt(appKey, prefs.getInt(appKey, 0) + 1).apply()
+        prefs.edit { putInt(appKey, prefs.getInt(appKey, 0) + 1) }
         
         updateStreak()
     }
@@ -87,7 +124,7 @@ class SettingsManager(context: Context) {
     private fun incrementUnlockCount() {
         val today = getTodayDate()
         val key = "unlocked_$today"
-        prefs.edit().putInt(key, prefs.getInt(key, 0) + 1).apply()
+        prefs.edit { putInt(key, prefs.getInt(key, 0) + 1) }
     }
 
     fun getBlockedAttemptsToday(): Int = prefs.getInt("blocked_${getTodayDate()}", 0)
@@ -110,7 +147,7 @@ class SettingsManager(context: Context) {
             val calendar = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
             val yesterday = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.time)
             val streak = if (lastActive == yesterday) prefs.getInt("focus_streak", 0) + 1 else 1
-            prefs.edit().putInt("focus_streak", streak).putString("last_active_date", today).apply()
+            prefs.edit { putInt("focus_streak", streak).putString("last_active_date", today) }
         }
     }
 

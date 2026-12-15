@@ -1,11 +1,13 @@
 package com.example.whyopen.backend
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.example.whyopen.storage.SettingsManager
 
+@SuppressLint("AccessibilityPolicy")
 class AppAccessibilityService : AccessibilityService() {
 
     private lateinit var settingsManager: SettingsManager

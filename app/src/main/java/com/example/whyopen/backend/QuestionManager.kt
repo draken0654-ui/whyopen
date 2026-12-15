@@ -1,5 +1,10 @@
 package com.example.whyopen.backend
 
+import com.example.whyopen.storage.Difficulty
+import com.example.whyopen.storage.DomainQuestion
+import com.example.whyopen.storage.Profession
+import com.example.whyopen.storage.SettingsManager
+import com.example.whyopen.storage.SubTopic
 import kotlin.random.Random
 
 enum class QuestionType { REFLECTIVE, KNOWLEDGE, LOGIC, MATH }
@@ -12,6 +17,66 @@ data class Question(
 )
 
 class QuestionManager {
+
+    private val domainQuestions = listOf(
+        // --- COMPUTER SCIENCE: DSA ---
+        DomainQuestion("cs_dsa_1", Profession.COMPUTER_SCIENCE, SubTopic.DSA, Difficulty.MEDIUM, "What is the worst-case time complexity of QuickSort?", "O(n^2)"),
+        DomainQuestion("cs_dsa_2", Profession.COMPUTER_SCIENCE, SubTopic.DSA, Difficulty.EASY, "Which data structure uses LIFO (Last In First Out)?", "Stack"),
+        DomainQuestion("cs_dsa_3", Profession.COMPUTER_SCIENCE, SubTopic.DSA, Difficulty.EASY, "Which data structure uses FIFO (First In First Out)?", "Queue"),
+        DomainQuestion("cs_dsa_4", Profession.COMPUTER_SCIENCE, SubTopic.DSA, Difficulty.MEDIUM, "What is the average time complexity of searching in a Hash Table?", "O(1)"),
+        DomainQuestion("cs_dsa_5", Profession.COMPUTER_SCIENCE, SubTopic.DSA, Difficulty.HARD, "Which algorithm is used to find the shortest path in a weighted graph?", "Dijkstra"),
+
+        // --- COMPUTER SCIENCE: OS ---
+        DomainQuestion("cs_os_1", Profession.COMPUTER_SCIENCE, SubTopic.OS, Difficulty.MEDIUM, "Which condition is NOT required for a deadlock to occur?", "Preemption"),
+        DomainQuestion("cs_os_2", Profession.COMPUTER_SCIENCE, SubTopic.OS, Difficulty.EASY, "What is the smallest unit of execution in an operating system?", "Thread"),
+        DomainQuestion("cs_os_3", Profession.COMPUTER_SCIENCE, SubTopic.OS, Difficulty.MEDIUM, "Which page replacement algorithm suffers from Belady's Anomaly?", "FIFO"),
+
+        // --- COMPUTER SCIENCE: DBMS ---
+        DomainQuestion("cs_db_1", Profession.COMPUTER_SCIENCE, SubTopic.DBMS, Difficulty.EASY, "What does the 'A' in ACID properties stand for?", "Atomicity"),
+        DomainQuestion("cs_db_2", Profession.COMPUTER_SCIENCE, SubTopic.DBMS, Difficulty.MEDIUM, "Which SQL command is used to remove a table and its structure?", "DROP"),
+        DomainQuestion("cs_db_3", Profession.COMPUTER_SCIENCE, SubTopic.DBMS, Difficulty.MEDIUM, "Which normal form eliminates partial dependency?", "2NF"),
+
+        // --- MEDICINE ---
+        DomainQuestion("med_ana_1", Profession.MEDICINE, SubTopic.ANATOMY, Difficulty.MEDIUM, "Which valve connects the left atrium and left ventricle?", "Mitral"),
+        DomainQuestion("med_pha_1", Profession.MEDICINE, SubTopic.PHARMACOLOGY, Difficulty.MEDIUM, "What is the primary mechanism of action of Penicillin?", "Cell wall synthesis inhibition"),
+        DomainQuestion("med_phy_1", Profession.MEDICINE, SubTopic.PHYSIOLOGY, Difficulty.EASY, "What is the normal physiological pH range of arterial blood?", "7.35-7.45"),
+
+        // --- LAW ---
+        DomainQuestion("law_con_1", Profession.LAW, SubTopic.CONSTITUTIONAL, Difficulty.MEDIUM, "Which standard of review applies to laws classifying by race?", "Strict Scrutiny"),
+        DomainQuestion("law_cnt_1", Profession.LAW, SubTopic.CONTRACTS, Difficulty.MEDIUM, "What legal doctrine prevents revoking a relied-upon promise?", "Promissory Estoppel"),
+
+        // --- FINANCE ---
+        DomainQuestion("fin_cor_1", Profession.FINANCE, SubTopic.CORPORATE_FINANCE, Difficulty.MEDIUM, "What formula represents the Capital Asset Pricing Model?", "CAPM"),
+        DomainQuestion("fin_acc_1", Profession.FINANCE, SubTopic.ACCOUNTING, Difficulty.EASY, "On a Balance Sheet, Assets minus Liabilities equals what?", "Equity")
+    )
+
+    fun getDomainQuestion(
+        settingsManager: SettingsManager,
+        profession: Profession = Profession.COMPUTER_SCIENCE,
+        subTopic: SubTopic = SubTopic.DSA,
+        difficulty: Difficulty = Difficulty.MEDIUM
+    ): Question {
+        // Filter question pool matching user criteria
+        val pool = domainQuestions.filter {
+            it.profession == profession && (it.subTopic == subTopic || it.profession != Profession.COMPUTER_SCIENCE)
+        }
+
+        if (pool.isNotEmpty()) {
+            val key = "${profession.name}_${subTopic.name}"
+            val index = settingsManager.getNextQuestionIndex(key, pool.size)
+            val selected = pool[index % pool.size]
+            return Question(
+                text = "[${selected.subTopic.displayName}]\n${selected.text}",
+                answer = selected.correctAnswer,
+                type = QuestionType.KNOWLEDGE,
+                hint = "Domain Question (${selected.difficulty.displayName})"
+            )
+        }
+
+        // Fallback to general question if pool is empty
+        return getRandomQuestion()
+    }
+
     fun getRandomQuestion(): Question {
         val rand = Random.nextInt(100)
         return try {

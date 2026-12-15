@@ -33,6 +33,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import com.example.whyopen.storage.SettingsManager
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 class OverlayService : Service() {
 
@@ -259,7 +260,14 @@ fun BehavioralOverlay(
     val context = LocalContext.current
     val settingsManager = remember { SettingsManager(context) }
     val qm = remember { QuestionManager() }
-    val question by remember { mutableStateOf(qm.getRandomQuestion()) }
+    val question by remember {
+        mutableStateOf(qm.getDomainQuestion(
+            settingsManager = settingsManager,
+            profession = settingsManager.getProfession(),
+            subTopic = settingsManager.getSubTopic(),
+            difficulty = settingsManager.getDifficulty()
+        ))
+    }
     var userAnswer by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
 
@@ -275,7 +283,7 @@ fun BehavioralOverlay(
     LaunchedEffect(currentStep) {
         if (currentStep == Step.TIMING) {
             while (decisionTimer > 0) {
-                delay(1000)
+                delay(1000.milliseconds)
                 decisionTimer--
             }
             if (selectedDuration == 0) {
@@ -435,7 +443,7 @@ fun PenaltyActiveScreen(packageName: String, remainingSeconds: Int, onFinished: 
     var seconds by remember { mutableIntStateOf(remainingSeconds) }
     LaunchedEffect(Unit) {
         while (seconds > 0) {
-            delay(1000)
+            delay(1000.milliseconds)
             seconds--
         }
         onFinished()

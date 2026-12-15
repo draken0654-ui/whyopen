@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Synopsis - WhyOpen</title>
+    <style>
+        @page {
+            size: A4;
+            margin-top: 2.5cm;
+            margin-left: 2.5cm;
+            margin-right: 1.25cm;
+            margin-bottom: 1.25cm;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            color: #000000;
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            text-align: justify;
+        }
+
+        .title-page {
+            text-align: center;
+            page-break-after: always;
+            padding-top: 10px;
+        }
+        .title-main {
+            font-size: 16pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            line-height: 1.5;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .univ-title {
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+        .by-text {
+            font-size: 12pt;
+            font-style: italic;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+        .student-name {
+            font-size: 14pt;
+            font-weight: bold;
+            font-style: italic;
+        }
+        .guide-text {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        .degree-text {
+            font-size: 14pt;
+            font-style: italic;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+        .degree-name {
+            font-size: 16pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        .dept-name {
+            font-size: 16pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 40px;
+        }
+        .batch-text {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        h1.section-heading {
+            font-size: 14pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            page-break-after: avoid;
+        }
+        h2.sub-heading {
+            font-size: 12pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            page-break-after: avoid;
+        }
+
+        p {
+            margin-bottom: 10px;
+            text-indent: 0.5in;
+        }
+        p.no-indent {
+            text-indent: 0;
+        }
+
+        ul {
+            margin: 6px 0 12px 0.5in;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 6px;
+            text-align: justify;
+        }
+
+        .table-caption {
+            font-size: 12pt;
+            font-weight: bold;
+            text-align: left;
+            margin-bottom: 6px;
+            margin-top: 16px;
+            page-break-after: avoid;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            font-size: 11pt;
+            page-break-inside: avoid;
+        }
+        th, td {
+            border: 1px solid #000000;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        .figure-box {
+            text-align: center;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        .figure-caption {
+            font-size: 12pt;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 8px;
+            page-break-before: avoid;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FRONT PAGE / TITLE PAGE -->
+    <div class="title-page">
+        <div class="title-main">WHYOPEN: REAL-TIME APPLICATION INTERCEPTION AND INTENTIONALITY GATEKEEPER PLATFORM</div>
+        <div style="font-size: 14pt; font-style: italic; margin-bottom: 20px;">A PROJECT SYNOPSIS</div>
+        <div class="degree-text">Submitted to</div>
+        <div class="univ-title">SDGI GLOBAL UNIVERSITY, GHAZIABAD</div>
+
+        <div class="by-text">by</div>
+        <div class="student-name">STUDENT NAME (Enrollment No.)</div>
+
+        <div class="guide-text">Under the guidance of<br><span style="font-size: 14pt;">GUIDE NAME</span></div>
+
+        <div class="degree-text">Submitted in fulfillment for the award of the degree of</div>
+        <div class="degree-name">BACHELOR OF TECHNOLOGY (Hons.)</div>
+        <div style="font-size: 14pt; font-weight: bold;">in</div>
+        <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">COMPUTER SCIENCE AND ENGINEERING</div>
+
+        <div class="dept-name">SCHOOL OF ENGINEERING &amp; TECHNOLOGY</div>
+        <div class="univ-title">SDGI GLOBAL UNIVERSITY, GHAZIABAD</div>
+        <div class="batch-text">Batch (2023-27)</div>
+    </div>
+
+    <!-- 1. PROJECT TITLE -->
+    <h1 class="section-heading">1. PROJECT TITLE</h1>
+    <p class="no-indent"><strong>WhyOpen: Real-Time Application Interception &amp; Intentionality Gatekeeper Platform</strong></p>
+
+    <!-- 2. ABSTRACT -->
+    <h1 class="section-heading">2. ABSTRACT</h1>
+    <p>
+        Compulsive smartphone usage and impulsive application launches—specifically on high-dopamine social media and gaming platforms—significantly deteriorate attention spans and daily productivity. Traditional application blocking mechanisms rely on rigid, permanent locks or daily quotas, which frequently cause user fatigue, leading to immediate disabling or uninstallation of the software.
+    </p>
+    <p>
+        This project introduces <strong>WhyOpen</strong>, a digital wellbeing platform designed to introduce <em>Cognitive Friction</em> at the exact instant an application is launched. Utilizing Android’s event-driven <code>AccessibilityService</code> and <code>WindowManager System Overlays</code>, WhyOpen intercepts targeted application launches in sub-milliseconds (&lt;100ms). It enforces a two-step intentionality check: a 15-second decision window to declare usage duration, followed by a randomized cognitive puzzle (arithmetic or logic reasoning). If solved, a monitored usage session is granted; otherwise, access is temporarily locked. Operating with a 100% on-device, offline architecture via <code>SharedPreferences</code> sandbox, WhyOpen guarantees complete user privacy, zero network latency, and zero cloud tracking.
+    </p>
+
+    <!-- 3. INTRODUCTION -->
+    <h1 class="section-heading">3. INTRODUCTION</h1>
+    <p>
+        In contemporary software design, mobile applications are deliberately engineered around psychological feedback loops (variable rewards, infinite scrolling) that trigger muscle-memory opening habits. Users frequently unlock their devices and open social media applications without a conscious goal or defined time boundary.
+    </p>
+    <p>
+        WhyOpen acts as a cognitive gatekeeper. Rather than acting as a punitive app locker, it inserts a reflective barrier between the subconscious impulse to launch an app and the actual usage of the application. By engaging the user's prefrontal cortex with mental arithmetic and intentional time commitment prompts, WhyOpen restores conscious decision-making to daily smartphone usage.
+    </p>
+
+    <!-- 4. PROBLEM STATEMENT -->
+    <h1 class="section-heading">4. PROBLEM STATEMENT</h1>
+    <p class="no-indent">The key challenges addressed by this project include:</p>
+    <ul>
+        <li><strong>Subconscious Habit Loops:</strong> Users launch distracting apps automatically due to muscle memory, resulting in unintentional screen time.</li>
+        <li><strong>Inflexibility of Existing Blockers:</strong> Conventional blockers enforce total locks or strict time quotas, causing user frustration and leading users to remove protection.</li>
+        <li><strong>Privacy and Latency Vulnerabilities:</strong> Existing digital wellbeing solutions frequently transmit sensitive app usage telemetry to remote cloud servers, creating privacy risks and network latency.</li>
+    </ul>
+
+    <!-- 5. AIM AND OBJECTIVES -->
+    <h1 class="section-heading">5. AIM AND OBJECTIVES</h1>
+    <p class="no-indent">The primary aim of WhyOpen is to develop a privacy-focused, real-time app interception system that reduces impulsive smartphone usage through cognitive challenges. The specific objectives are:</p>
+    <ul>
+        <li>To intercept targeted application launches in under 100 milliseconds using event-driven Android system hooks (`TYPE_WINDOW_STATE_CHANGED`).</li>
+        <li>To design a floating system overlay (`TYPE_APPLICATION_OVERLAY`) embedded with Jetpack Compose declarative UI components inside an Android Service scope.</li>
+        <li>To implement a multi-stage cognitive challenge gatekeeper requiring time commitment and mental puzzle solving.</li>
+        <li>To enforce bypass prevention by intercepting hardware Back key events and system gesture navigation.</li>
+        <li>To compute on-device analytics including daily focus scores, saved time metrics, and focus streaks without external server dependencies.</li>
+    </ul>
+
+    <div class="page-break"></div>
+
+    <!-- 6. SCOPE OF THE PROJECT -->
+    <h1 class="section-heading">6. SCOPE OF THE PROJECT</h1>
+    <p>
+        The scope of WhyOpen encompasses Android mobile devices running API Level 24 (Android 7.0) through API Level 36 (Android 15). The system operates as a local utility application providing real-time app interception, custom session timers, lockout penalties, and visual performance analytics. The current scope focuses on on-device processing without cloud storage requirements, providing maximum performance and total privacy.
+    </p>
+
+    <!-- 7. EXISTING SYSTEM -->
+    <h1 class="section-heading">7. EXISTING SYSTEM</h1>
+    <p>
+        Existing digital wellbeing applications generally rely on background polling threads that constantly query active running tasks. This approach leads to high battery consumption and noticeable delay before blocking an application. Furthermore, existing systems enforce binary blocking (completely open or completely locked), which lacks psychological adaptability and encourages users to uninstall the software.
+    </p>
+
+    <div class="table-caption">Table 7.1 Comparison of Existing Systems and Proposed System (WhyOpen)</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 25%;">Feature Parameter</th>
+                <th style="width: 37%;">Existing Systems</th>
+                <th style="width: 38%;">Proposed System (WhyOpen)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Interception Method</strong></td>
+                <td>Background Polling Threads (High Battery Drain)</td>
+                <td>Event-Driven <code>AccessibilityService</code> (&lt;1ms Execution)</td>
+            </tr>
+            <tr>
+                <td><strong>Interception Latency</strong></td>
+                <td>500ms – 2000ms (Noticeable Lag)</td>
+                <td>&lt;100ms (Sub-millisecond launch detection)</td>
+            </tr>
+            <tr>
+                <td><strong>User Intervention Model</strong></td>
+                <td>Hard Permanent Lock / Daily Quotas</td>
+                <td>Cognitive Friction (Intentional Duration + Quiz)</td>
+            </tr>
+            <tr>
+                <td><strong>Bypass Prevention</strong></td>
+                <td>Low (Easily closed via Recents or Settings)</td>
+                <td>High (Intercepts hardware Back key &amp; forces Home)</td>
+            </tr>
+            <tr>
+                <td><strong>Data Storage &amp; Privacy</strong></td>
+                <td>Cloud Servers / Remote Telemetry Data</td>
+                <td>100% On-Device Local Sandbox (SharedPreferences)</td>
+            </tr>
+            <tr>
+                <td><strong>UI Framework</strong></td>
+                <td>Legacy XML / Android View System</td>
+                <td>Modern Jetpack Compose (Material 3)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- 8. PROPOSED SYSTEM -->
+    <h1 class="section-heading">8. PROPOSED SYSTEM</h1>
+    <p>
+        The proposed system, WhyOpen, provides a non-intrusive, event-driven intervention framework. When a user launches a protected application, WhyOpen's <code>AppAccessibilityService</code> catches the window change event, verifies whether an active session exists in <code>SettingsManager</code>, and instantly displays a floating overlay (`OverlayService`). The overlay prompts the user to select an intentional duration within 15 seconds and solve a challenge question. Upon correct completion, a session timestamp is recorded, allowing temporary access until the timer expires.
+    </p>
+
+    <!-- 9. METHODOLOGY -->
+    <h1 class="section-heading">9. METHODOLOGY</h1>
+    <p>
+        The methodology follows a modular, component-based software engineering approach divided into Interception, Overlay Rendering, Logic Evaluation, and Local Persistence. The process flows are formally depicted through Data Flow Diagrams (DFDs) and an Entity-Relationship (ER) Diagram below.
+    </p>
+
+    <h2 class="sub-heading">9.1. DATA FLOW DIAGRAMS (DFD)</h2>
+
+    <!-- DFD LEVEL 0 -->
+    <div class="figure-box">
+        <svg width="550" height="130" viewBox="0 0 550 130" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="45" width="100" height="40" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
+            <text x="60" y="69" font-family="Times New Roman" font-size="11pt" text-anchor="middle">USER</text>
+
+            <line x1="110" y1="65" x2="190" y2="65" stroke="#000" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="150" y="58" font-family="Times New Roman" font-size="9pt" text-anchor="middle">App Launch</text>
+
+            <circle cx="240" cy="65" r="45" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
+            <text x="240" y="60" font-family="Times New Roman" font-size="10pt" font-weight="bold" text-anchor="middle">0.0</text>
+            <text x="240" y="73" font-family="Times New Roman" font-size="9pt" text-anchor="middle">WhyOpen System</text>
+
+            <line x1="285" y1="65" x2="365" y2="65" stroke="#000" stroke-width="1.5" marker-end="url(#arrow)"/>
+            <text x="325" y="58" font-family="Times New Roman" font-size="9pt" text-anchor="middle">Challenge / Screen</text>
+
+            <rect x="365" y="45" width="150" height="40" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
+            <text x="440" y="69" font-family="Times New Roman" font-size="10pt" text-anchor="middle">TARGET APPLICATION</text>
+
+            <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#000"/>
+                </marker>
+            </defs>
+        </svg>
+        <div class="figure-caption">Figure 9.1 Data Flow Diagram (DFD Level 0)</div>
+    </div>
+
+    <!-- DFD LEVEL 1 -->
+    <div class="figure-box">
+        <svg width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="90" width="80" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+            <text x="50" y="114" font-family="Times New Roman" font-size="10pt" text-anchor="middle">USER</text>
+
+            <circle cx="160" cy="110" r="30" fill="#fff" stroke="#000" stroke-width="1.5"/>
+            <text x="160" y="106" font-family="Times New Roman" font-size="9pt" font-weight="bold" text-anchor="middle">1.0</text>
+            <text x="160" y="118" font-family="Times New Roman" font-size="8pt" text-anchor="middle">Intercept</text>
+
+            <circle cx="300" cy="110" r="30" fill="#fff" stroke="#000" stroke-width="1.5"/>
+            <text x="300" y="106" font-family="Times New Roman" font-size="9pt" font-weight="bold" text-anchor="middle">2.0</text>
+            <text x="300" y="118" font-family="Times New Roman" font-size="8pt" text-anchor="middle">Challenge</text>
+
+            <circle cx="440" cy="110" r="30" fill="#fff" stroke="#000" stroke-width="1.5"/>
+            <text x="440" y="106" font-family="Times New Roman" font-size="9pt" font-weight="bold" text-anchor="middle">3.0</text>
+            <text x="440" y="118" font-family="Times New Roman" font-size="8pt" text-anchor="middle">Timer</text>
+
+            <line x1="250" y1="20" x2="350" y2="20" stroke="#000" stroke-width="1.5"/>
+            <line x1="250" y1="45" x2="350" y2="45" stroke="#000" stroke-width="1.5"/>
+            <text x="300" y="36" font-family="Times New Roman" font-size="9pt" text-anchor="middle">D1 SharedPreferences</text>
+
+            <line x1="90" y1="110" x2="130" y2="110" stroke="#000" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <line x1="190" y1="110" x2="270" y2="110" stroke="#000" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <line x1="330" y1="110" x2="410" y2="110" stroke="#000" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <line x1="300" y1="45" x2="300" y2="80" stroke="#000" stroke-width="1.2" marker-end="url(#arrow)"/>
+        </svg>
+        <div class="figure-caption">Figure 9.2 Data Flow Diagram (DFD Level 1)</div>
+    </div>
+
+    <div class="page-break"></div>
+
+    <h2 class="sub-heading">9.2. ENTITY-RELATIONSHIP (ER) DIAGRAM</h2>
+
+    <div class="figure-box">
+        <svg width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(10, 20)">
+                <rect width="160" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+                <rect width="160" height="20" fill="#e6e6e6" stroke="#000000" stroke-width="1"/>
+                <text x="80" y="14" font-family="Times New Roman" font-size="10pt" font-weight="bold" text-anchor="middle">PROTECTED_APP</text>
+                <text x="8" y="36" font-family="Times New Roman" font-size="9pt" font-weight="bold">PK package_name</text>
+                <text x="8" y="52" font-family="Times New Roman" font-size="9pt">   app_label</text>
+                <text x="8" y="68" font-family="Times New Roman" font-size="9pt">   is_blocked</text>
+                <text x="8" y="84" font-family="Times New Roman" font-size="9pt">   block_count</text>
+            </g>
+
+            <g transform="translate(220, 20)">
+                <rect width="160" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+                <rect width="160" height="20" fill="#e6e6e6" stroke="#000000" stroke-width="1"/>
+                <text x="80" y="14" font-family="Times New Roman" font-size="10pt" font-weight="bold" text-anchor="middle">ACTIVE_SESSION</text>
+                <text x="8" y="36" font-family="Times New Roman" font-size="9pt" font-weight="bold">PK session_id</text>
+                <text x="8" y="52" font-family="Times New Roman" font-size="9pt" font-weight="bold">FK package_name</text>
+                <text x="8" y="68" font-family="Times New Roman" font-size="9pt">   start_time</text>
+                <text x="8" y="84" font-family="Times New Roman" font-size="9pt">   expiry_time</text>
+            </g>
+
+            <g transform="translate(430, 20)">
+                <rect width="160" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+                <rect width="160" height="20" fill="#e6e6e6" stroke="#000000" stroke-width="1"/>
+                <text x="80" y="14" font-family="Times New Roman" font-size="10pt" font-weight="bold" text-anchor="middle">PENALTY_LOCK</text>
+                <text x="8" y="36" font-family="Times New Roman" font-size="9pt" font-weight="bold">PK penalty_id</text>
+                <text x="8" y="52" font-family="Times New Roman" font-size="9pt" font-weight="bold">FK package_name</text>
+                <text x="8" y="68" font-family="Times New Roman" font-size="9pt">   wrong_count</text>
+                <text x="8" y="84" font-family="Times New Roman" font-size="9pt">   expiry_time</text>
+            </g>
+
+            <g transform="translate(110, 140)">
+                <rect width="160" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+                <rect width="160" height="20" fill="#e6e6e6" stroke="#000000" stroke-width="1"/>
+                <text x="80" y="14" font-family="Times New Roman" font-size="10pt" font-weight="bold" text-anchor="middle">DAILY_ANALYTICS</text>
+                <text x="8" y="36" font-family="Times New Roman" font-size="9pt" font-weight="bold">PK date_key</text>
+                <text x="8" y="52" font-family="Times New Roman" font-size="9pt">   blocked_cnt</text>
+                <text x="8" y="68" font-family="Times New Roman" font-size="9pt">   unlocked_cnt</text>
+                <text x="8" y="84" font-family="Times New Roman" font-size="9pt">   focus_score</text>
+            </g>
+
+            <g transform="translate(330, 140)">
+                <rect width="160" height="100" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+                <rect width="160" height="20" fill="#e6e6e6" stroke="#000000" stroke-width="1"/>
+                <text x="80" y="14" font-family="Times New Roman" font-size="10pt" font-weight="bold" text-anchor="middle">AI_QUESTION (Future)</text>
+                <text x="8" y="36" font-family="Times New Roman" font-size="9pt" font-weight="bold">PK question_id</text>
+                <text x="8" y="52" font-family="Times New Roman" font-size="9pt">   subject</text>
+                <text x="8" y="68" font-family="Times New Roman" font-size="9pt">   question_txt</text>
+                <text x="8" y="84" font-family="Times New Roman" font-size="9pt">   correct_ans</text>
+            </g>
+
+            <line x1="170" y1="70" x2="220" y2="70" stroke="#000" stroke-width="1.2" stroke-dasharray="3,3"/>
+            <line x1="380" y1="70" x2="430" y2="70" stroke="#000" stroke-width="1.2" stroke-dasharray="3,3"/>
+        </svg>
+        <div class="figure-caption">Figure 9.3 Entity-Relationship (ER) Diagram</div>
+    </div>
+
+    <!-- 10. TOOLS AND TECHNOLOGIES -->
+    <h1 class="section-heading">10. TOOLS AND TECHNOLOGIES</h1>
+    <ul>
+        <li><strong>Programming Language:</strong> Kotlin 2.3</li>
+        <li><strong>User Interface Framework:</strong> Jetpack Compose (Material 3)</li>
+        <li><strong>System Frameworks:</strong> Android Accessibility API, WindowManager System Overlay Services, NotificationManager</li>
+        <li><strong>Data Storage Engine:</strong> Android SharedPreferences (Local Private Sandbox)</li>
+        <li><strong>Development Environment:</strong> Android Studio Ladybug / Koala</li>
+        <li><strong>Build Automation:</strong> Gradle (Kotlin DSL)</li>
+    </ul>
+
+    <!-- 11. EXPECTED OUTCOMES -->
+    <h1 class="section-heading">11. EXPECTED OUTCOMES</h1>
+    <ul>
+        <li>Sub-100ms detection and interception of targeted app launches.</li>
+        <li>Effective reduction of impulsive screen time through enforced cognitive reflection prompts.</li>
+        <li>Zero data leakage, ensuring 100% on-device privacy with zero cloud dependencies.</li>
+        <li>Accurate weekly analytics visualization and focus score computation.</li>
+    </ul>
+
+    <!-- 12. PROJECT TIMELINE -->
+    <h1 class="section-heading">12. PROJECT TIMELINE</h1>
+    <div class="table-caption">Table 12.1 Project Implementation Timeline</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 15%;">Phase</th>
+                <th style="width: 55%;">Task Description</th>
+                <th style="width: 30%;">Duration</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Phase 1</strong></td>
+                <td>Requirements Gathering, Literature Review, &amp; System Design</td>
+                <td>Weeks 1 – 2</td>
+            </tr>
+            <tr>
+                <td><strong>Phase 2</strong></td>
+                <td>Accessibility Service Interception Engine &amp; Overlay Pipeline</td>
+                <td>Weeks 3 – 5</td>
+            </tr>
+            <tr>
+                <td><strong>Phase 3</strong></td>
+                <td>Jetpack Compose UI, Question Manager, &amp; Local Persistence Engine</td>
+                <td>Weeks 6 – 8</td>
+            </tr>
+            <tr>
+                <td><strong>Phase 4</strong></td>
+                <td>Bypass Testing, Optimization, &amp; Analytics Integration</td>
+                <td>Weeks 9 – 10</td>
+            </tr>
+            <tr>
+                <td><strong>Phase 5</strong></td>
+                <td>Final Documentation &amp; Report Preparation</td>
+                <td>Weeks 11 – 12</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- 13. FUTURE SCOPE -->
+    <h1 class="section-heading">13. FUTURE SCOPE</h1>
+    <p>
+        The future expansion of WhyOpen includes integrating **Student Major AI Support**. By connecting with Large Language Model APIs (Google Gemini / OpenAI), WhyOpen will fetch academic exam questions corresponding to a student's field of study (e.g., Computer Science, Medicine, Law). Questions will be pre-cached in an offline Android **Room SQLite Database**, turning smartphone unlocks into active micro-learning revision sessions.
+    </p>
+
+    <!-- 14. REFERENCES -->
+    <h1 class="section-heading">14. REFERENCES</h1>
+    <p class="no-indent" style="margin-left: 0.5in; text-indent: -0.5in;">1. Android Open Source Project, "Accessibility Services Developer Guide," Android Developers, 2024. [Online]. Available: https://developer.android.com/guide/topics/ui/accessibility/service</p>
+    <p class="no-indent" style="margin-left: 0.5in; text-indent: -0.5in;">2. Google, "Jetpack Compose Documentation," Android Developers, 2024. [Online]. Available: https://developer.android.com/jetpack/compose</p>
+    <p class="no-indent" style="margin-left: 0.5in; text-indent: -0.5in;">3. C. Newport, <em>Deep Work: Rules for Focused Success in a Distracted World</em>, Grand Central Publishing, 2016.</p>
+
+</body>
+</html>
