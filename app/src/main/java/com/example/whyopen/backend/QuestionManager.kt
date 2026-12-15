@@ -50,6 +50,25 @@ class QuestionManager {
         DomainQuestion("fin_acc_1", Profession.FINANCE, SubTopic.ACCOUNTING, Difficulty.EASY, "On a Balance Sheet, Assets minus Liabilities equals what?", "Equity")
     )
 
+    fun isAnswerCorrect(userAnswer: String, expectedAnswer: String?): Boolean {
+        if (expectedAnswer == null) return true
+        val u = userAnswer.trim().lowercase().replace(" ", "")
+        val e = expectedAnswer.trim().lowercase().replace(" ", "")
+
+        if (u == e) return true
+
+        // Strip caret '^' for notation flexibility (e.g. O(n2) vs O(n^2))
+        val uNoCaret = u.replace("^", "")
+        val eNoCaret = e.replace("^", "")
+        if (uNoCaret == eNoCaret) return true
+
+        // Allow shorthand variations without "O()" wrapper (e.g. "n2" or "n^2" for "O(n^2)")
+        val eInner = eNoCaret.removePrefix("o(").removeSuffix(")")
+        if (uNoCaret == eInner) return true
+
+        return false
+    }
+
     fun getCustomSubjectQuestion(
         settingsManager: SettingsManager,
         customSubject: String

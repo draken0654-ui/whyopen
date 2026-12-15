@@ -407,7 +407,7 @@ fun BehavioralOverlay(
 
                     Button(
                         onClick = {
-                            val isCorrect = question.answer == null || userAnswer.trim().equals(question.answer, ignoreCase = true)
+                            val isCorrect = qm.isAnswerCorrect(userAnswer, question.answer)
                             if (isCorrect) {
                                 onUnlocked(selectedDuration)
                             } else {
