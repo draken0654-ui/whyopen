@@ -20,7 +20,15 @@ class SettingsManager(context: Context) {
     private fun getTodayDate(): String = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
 
-    // --- Profession & Domain Preferences ---
+    // --- Custom Subject & Profession Preferences ---
+    fun setCustomSubject(subject: String) {
+        prefs.edit { putString("custom_subject", subject) }
+    }
+
+    fun getCustomSubject(): String {
+        return prefs.getString("custom_subject", "Android Development") ?: "Android Development"
+    }
+
     fun setProfession(profession: Profession) {
         prefs.edit { putString("user_profession", profession.name) }
     }

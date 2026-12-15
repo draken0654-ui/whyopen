@@ -50,6 +50,51 @@ class QuestionManager {
         DomainQuestion("fin_acc_1", Profession.FINANCE, SubTopic.ACCOUNTING, Difficulty.EASY, "On a Balance Sheet, Assets minus Liabilities equals what?", "Equity")
     )
 
+    fun getCustomSubjectQuestion(
+        settingsManager: SettingsManager,
+        customSubject: String
+    ): Question {
+        val subjectTag = if (customSubject.isBlank()) "Study Subject" else customSubject.trim()
+        
+        // Match built-in question pool if subject contains keywords
+        val lower = subjectTag.lowercase()
+        val matchedPool = when {
+            lower.contains("algo") || lower.contains("data") || lower.contains("dsa") || lower.contains("cs") || lower.contains("code") || lower.contains("comp") -> {
+                domainQuestions.filter { it.profession == Profession.COMPUTER_SCIENCE }
+            }
+            lower.contains("med") || lower.contains("doctor") || lower.contains("anat") || lower.contains("health") -> {
+                domainQuestions.filter { it.profession == Profession.MEDICINE }
+            }
+            lower.contains("law") || lower.contains("legal") || lower.contains("court") -> {
+                domainQuestions.filter { it.profession == Profession.LAW }
+            }
+            lower.contains("fin") || lower.contains("money") || lower.contains("bank") || lower.contains("acc") -> {
+                domainQuestions.filter { it.profession == Profession.FINANCE }
+            }
+            else -> emptyList()
+        }
+
+        if (matchedPool.isNotEmpty()) {
+            val index = settingsManager.getNextQuestionIndex(subjectTag, matchedPool.size)
+            val selected = matchedPool[index % matchedPool.size]
+            return Question(
+                text = "[$subjectTag]\n${selected.text}",
+                answer = selected.correctAnswer,
+                type = QuestionType.KNOWLEDGE,
+                hint = "Subject Revision ($subjectTag)"
+            )
+        }
+
+        // Default dynamic reflection & knowledge tagged with custom subject
+        val baseQuestion = getRandomQuestion()
+        return Question(
+            text = "[$subjectTag]\n${baseQuestion.text}",
+            answer = baseQuestion.answer,
+            type = baseQuestion.type,
+            hint = "Focus Challenge ($subjectTag)"
+        )
+    }
+
     fun getDomainQuestion(
         settingsManager: SettingsManager,
         profession: Profession = Profession.COMPUTER_SCIENCE,

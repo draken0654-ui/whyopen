@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.example.whyopen.backend.AppAccessibilityService
 import com.example.whyopen.storage.SettingsManager
 import com.example.whyopen.ui.theme.WhyopenTheme
+import androidx.core.net.toUri
 
 class MainActivity : ComponentActivity() {
     private lateinit var settingsManager: SettingsManager
@@ -123,7 +124,8 @@ class MainActivity : ComponentActivity() {
                         isEnabled = isOverlayEnabled,
                         icon = Icons.Default.Layers,
                         onClick = {
-                            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                "package:$packageName".toUri())
                             startActivity(intent)
                         }
                     )

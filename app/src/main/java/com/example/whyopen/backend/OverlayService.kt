@@ -261,11 +261,9 @@ fun BehavioralOverlay(
     val settingsManager = remember { SettingsManager(context) }
     val qm = remember { QuestionManager() }
     val question by remember {
-        mutableStateOf(qm.getDomainQuestion(
+        mutableStateOf(qm.getCustomSubjectQuestion(
             settingsManager = settingsManager,
-            profession = settingsManager.getProfession(),
-            subTopic = settingsManager.getSubTopic(),
-            difficulty = settingsManager.getDifficulty()
+            customSubject = settingsManager.getCustomSubject()
         ))
     }
     var userAnswer by remember { mutableStateOf("") }
