@@ -14,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.whyopen.storage.SettingsManager
 import kotlinx.coroutines.delay
 
 @SuppressLint("CustomSplashScreen")
@@ -30,6 +32,9 @@ class SplashActivity : ComponentActivity() {
 
     @Composable
     fun SplashScreen() {
+        val context = LocalContext.current
+        val settingsManager = remember { SettingsManager(context) }
+
         var startAnimation by remember { mutableStateOf(false) }
         val alphaAnim = animateFloatAsState(
             targetValue = if (startAnimation) 1f else 0f,
@@ -39,7 +44,12 @@ class SplashActivity : ComponentActivity() {
         LaunchedEffect(key1 = true) {
             startAnimation = true
             delay(2500)
-            startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+            val targetActivity = if (settingsManager.isOnboardingCompleted()) {
+                MainActivity::class.java
+            } else {
+                OnboardingActivity::class.java
+            }
+            startActivity(Intent(this@SplashActivity, targetActivity))
             finish()
         }
 

@@ -20,6 +20,37 @@ class SettingsManager(context: Context) {
     private fun getTodayDate(): String = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
 
+    // --- User Onboarding & Profile Preferences ---
+    fun setUserName(name: String) {
+        prefs.edit { putString("user_name", name) }
+    }
+
+    fun getUserName(): String = prefs.getString("user_name", "Focused Mind") ?: "Focused Mind"
+
+    fun setUserProfession(profession: String) {
+        prefs.edit { putString("user_profession_text", profession) }
+    }
+
+    fun getUserProfession(): String = prefs.getString("user_profession_text", "Software Engineer") ?: "Software Engineer"
+
+    fun setUserTopics(topics: String) {
+        prefs.edit { putString("user_topics_text", topics) }
+    }
+
+    fun getUserTopics(): String = prefs.getString("user_topics_text", "Data Structures, Algorithms") ?: "Data Structures, Algorithms"
+
+    fun setDifficultyLevel(level: String) {
+        prefs.edit { putString("user_difficulty_level", level) }
+    }
+
+    fun getDifficultyLevel(): String = prefs.getString("user_difficulty_level", "Intermediate") ?: "Intermediate"
+
+    fun setOnboardingCompleted(completed: Boolean) {
+        prefs.edit { putBoolean("is_onboarding_completed", completed) }
+    }
+
+    fun isOnboardingCompleted(): Boolean = prefs.getBoolean("is_onboarding_completed", false)
+
     // --- Custom Subject & Profession Preferences ---
     fun setCustomSubject(subject: String) {
         prefs.edit { putString("custom_subject", subject) }

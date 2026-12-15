@@ -152,10 +152,14 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     fun HeaderSection() {
+        val userName = remember { settingsManager.getUserName() }
+        val userProf = remember { settingsManager.getUserProfession() }
+
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("Welcome back,", style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.6f))
-                Text("Focused Mind", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                Text(userName, style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                Text(userProf, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.5f))
             }
             IconButton(
                 onClick = { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) },
