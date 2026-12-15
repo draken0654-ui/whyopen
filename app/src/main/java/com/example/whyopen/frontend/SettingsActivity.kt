@@ -3,6 +3,7 @@ package com.example.whyopen.frontend
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +37,12 @@ class SettingsActivity : ComponentActivity() {
         val context = LocalContext.current
         val settingsManager = remember { SettingsManager(context) }
 
-        var customSubject by remember { mutableStateOf(settingsManager.getCustomSubject()) }
+        var name by remember { mutableStateOf(settingsManager.getUserName()) }
+        var profession by remember { mutableStateOf(settingsManager.getUserProfession()) }
+        var topics by remember { mutableStateOf(settingsManager.getUserTopics()) }
+        var level by remember { mutableStateOf(settingsManager.getDifficultyLevel()) }
+
+        val levels = listOf("Beginner", "Intermediate", "Advanced")
 
         Scaffold(
             topBar = {
@@ -60,7 +66,7 @@ class SettingsActivity : ComponentActivity() {
             ) {
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
-                    SettingsSection("Custom Study Major & Subject")
+                    SettingsSection("Edit Study Profile")
 
                     Card(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -68,26 +74,92 @@ class SettingsActivity : ComponentActivity() {
                         colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.05f))
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Your Major / Subject Name", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Your Name", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            Spacer(modifier = Modifier.height(4.dp))
                             OutlinedTextField(
-                                value = customSubject,
+                                value = name,
                                 onValueChange = {
-                                    customSubject = it
-                                    settingsManager.setCustomSubject(it)
+                                    name = it
+                                    settingsManager.setUserName(it)
                                 },
-                                placeholder = { Text("e.g. Compiler Design, Organic Chemistry", color = Color.Gray) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedTextColor = Color.White,
                                     unfocusedTextColor = Color.White,
                                     focusedBorderColor = Color.White,
-                                    unfocusedBorderColor = Color.White.copy(alpha = 0.4f)
+                                    unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
                                 )
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text("WhyOpen will ask study questions tagged with this subject.", color = Color.White.copy(alpha = 0.4f), fontSize = 11.sp)
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Profession / Major", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            OutlinedTextField(
+                                value = profession,
+                                onValueChange = {
+                                    profession = it
+                                    settingsManager.setUserProfession(it)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedBorderColor = Color.White,
+                                    unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Study Topics (comma-separated)", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            OutlinedTextField(
+                                value = topics,
+                                onValueChange = {
+                                    topics = it
+                                    settingsManager.setUserTopics(it)
+                                    settingsManager.setCustomSubject(it.split(",").firstOrNull()?.trim() ?: it)
+                                },
+                                placeholder = { Text("e.g. Data Structures, OS, SQL", color = Color.Gray) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedBorderColor = Color.White,
+                                    unfocusedBorderColor = Color.White.copy(alpha = 0.3f)
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Difficulty Level", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                levels.forEach { l ->
+                                    val isSelected = level == l
+                                    FilterChip(
+                                        selected = isSelected,
+                                        onClick = {
+                                            level = l
+                                            settingsManager.setDifficultyLevel(l)
+                                        },
+                                        label = { Text(l, fontSize = 12.sp) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = Color.White,
+                                            selectedLabelColor = Color.Black,
+                                            containerColor = Color.White.copy(alpha = 0.1f),
+                                            labelColor = Color.White
+                                        )
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Question prompts update immediately when you edit your topics.", color = Color.White.copy(alpha = 0.4f), fontSize = 11.sp)
                         }
                     }
 
