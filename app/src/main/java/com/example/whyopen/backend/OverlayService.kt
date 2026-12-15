@@ -261,10 +261,7 @@ fun BehavioralOverlay(
     val settingsManager = remember { SettingsManager(context) }
     val qm = remember { QuestionManager() }
     val question by remember {
-        mutableStateOf(qm.getCustomSubjectQuestion(
-            settingsManager = settingsManager,
-            customSubject = settingsManager.getCustomSubject()
-        ))
+        mutableStateOf(qm.getProfileQuestion(settingsManager))
     }
     var userAnswer by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
@@ -407,7 +404,7 @@ fun BehavioralOverlay(
 
                     Button(
                         onClick = {
-                            val isCorrect = qm.isAnswerCorrect(userAnswer, question.answer)
+                            val isCorrect = qm.isAnswerCorrect(userAnswer, question.answer, question.acceptableAnswers)
                             if (isCorrect) {
                                 onUnlocked(selectedDuration)
                             } else {
