@@ -180,7 +180,7 @@ class QuestionManager {
             )
         }
 
-        // 2. Add Dynamic Study Reflection Questions personalized with User Name & Topics
+        // 2. Add Dynamic Study Reflection Questions personalized with Username & Topics
         pool.add(
             Question(
                 text = "Hi $userName, why are you opening this app right now?",

@@ -3,7 +3,6 @@ package com.example.whyopen.frontend
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,29 +18,30 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.whyopen.storage.SettingsManager
+import com.example.whyopen.storage.WhyOpenRepository
 import com.example.whyopen.ui.theme.WhyopenTheme
+import com.example.whyopen.viewmodel.SettingsViewModel
 
 class SettingsActivity : ComponentActivity() {
+    private lateinit var viewModel: SettingsViewModel
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val repository = WhyOpenRepository(SettingsManager(this))
+        viewModel = SettingsViewModel(repository)
+        viewModel.loadSettings()
+
         setContent {
             WhyopenTheme {
-                SettingsScreen()
+                SettingsScreen(viewModel = viewModel)
             }
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun SettingsScreen() {
-        val context = LocalContext.current
-        val settingsManager = remember { SettingsManager(context) }
-
-        var name by remember { mutableStateOf(settingsManager.getUserName()) }
-        var profession by remember { mutableStateOf(settingsManager.getUserProfession()) }
-        var topics by remember { mutableStateOf(settingsManager.getUserTopics()) }
-        var level by remember { mutableStateOf(settingsManager.getDifficultyLevel()) }
-
+    fun SettingsScreen(viewModel: SettingsViewModel) {
+        val uiState by viewModel.uiState.collectAsState()
         val levels = listOf("Beginner", "Intermediate", "Advanced")
 
         Scaffold(
@@ -77,11 +77,8 @@ class SettingsActivity : ComponentActivity() {
                             Text("Your Name", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                             Spacer(modifier = Modifier.height(4.dp))
                             OutlinedTextField(
-                                value = name,
-                                onValueChange = {
-                                    name = it
-                                    settingsManager.setUserName(it)
-                                },
+                                value = uiState.name,
+                                onValueChange = { viewModel.updateName(it) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -96,11 +93,8 @@ class SettingsActivity : ComponentActivity() {
                             Text("Profession / Major", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                             Spacer(modifier = Modifier.height(4.dp))
                             OutlinedTextField(
-                                value = profession,
-                                onValueChange = {
-                                    profession = it
-                                    settingsManager.setUserProfession(it)
-                                },
+                                value = uiState.profession,
+                                onValueChange = { viewModel.updateProfession(it) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -115,12 +109,8 @@ class SettingsActivity : ComponentActivity() {
                             Text("Study Topics (comma-separated)", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                             Spacer(modifier = Modifier.height(4.dp))
                             OutlinedTextField(
-                                value = topics,
-                                onValueChange = {
-                                    topics = it
-                                    settingsManager.setUserTopics(it)
-                                    settingsManager.setCustomSubject(it.split(",").firstOrNull()?.trim() ?: it)
-                                },
+                                value = uiState.topics,
+                                onValueChange = { viewModel.updateTopics(it) },
                                 placeholder = { Text("e.g. Data Structures, OS, SQL", color = Color.Gray) },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
@@ -140,13 +130,10 @@ class SettingsActivity : ComponentActivity() {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 levels.forEach { l ->
-                                    val isSelected = level == l
+                                    val isSelected = uiState.difficulty == l
                                     FilterChip(
                                         selected = isSelected,
-                                        onClick = {
-                                            level = l
-                                            settingsManager.setDifficultyLevel(l)
-                                        },
+                                        onClick = { viewModel.updateDifficulty(l) },
                                         label = { Text(l, fontSize = 12.sp) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = Color.White,

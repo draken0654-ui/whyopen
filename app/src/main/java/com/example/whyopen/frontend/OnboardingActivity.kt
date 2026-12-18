@@ -13,37 +13,39 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.whyopen.storage.SettingsManager
+import com.example.whyopen.storage.WhyOpenRepository
 import com.example.whyopen.ui.theme.WhyopenTheme
+import com.example.whyopen.viewmodel.OnboardingViewModel
 
 class OnboardingActivity : ComponentActivity() {
+    private lateinit var viewModel: OnboardingViewModel
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val repository = WhyOpenRepository(SettingsManager(this))
+        viewModel = OnboardingViewModel(repository)
+
         setContent {
             WhyopenTheme {
-                OnboardingScreen(onFinished = {
-                    startActivity(Intent(this, MainActivity::class.java))
-                    finish()
-                })
+                OnboardingScreen(
+                    viewModel = viewModel,
+                    onFinished = {
+                        startActivity(Intent(this, MainActivity::class.java))
+                        finish()
+                    }
+                )
             }
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun OnboardingScreen(onFinished: () -> Unit) {
-        val context = LocalContext.current
-        val settingsManager = remember { SettingsManager(context) }
-
-        var name by remember { mutableStateOf("") }
-        var profession by remember { mutableStateOf("") }
-        var topics by remember { mutableStateOf("") }
-        var selectedLevel by remember { mutableStateOf("Intermediate") }
-
+    fun OnboardingScreen(viewModel: OnboardingViewModel, onFinished: () -> Unit) {
+        val uiState by viewModel.uiState.collectAsState()
         val levels = listOf("Beginner / Freshers", "Intermediate / Core", "Advanced / Interview Prep")
 
         Scaffold(
@@ -71,9 +73,9 @@ class OnboardingActivity : ComponentActivity() {
                 item {
                     OnboardingInputField(
                         label = "1. What is your name?",
-                        value = name,
+                        value = uiState.name,
                         placeholder = "e.g. Alex",
-                        onValueChange = { name = it }
+                        onValueChange = { viewModel.updateName(it) }
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                 }
@@ -81,9 +83,9 @@ class OnboardingActivity : ComponentActivity() {
                 item {
                     OnboardingInputField(
                         label = "2. What is your Profession or Major?",
-                        value = profession,
+                        value = uiState.profession,
                         placeholder = "e.g. Computer Science Student, Medical Resident",
-                        onValueChange = { profession = it }
+                        onValueChange = { viewModel.updateProfession(it) }
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                 }
@@ -91,9 +93,9 @@ class OnboardingActivity : ComponentActivity() {
                 item {
                     OnboardingInputField(
                         label = "3. What Topics or Subjects are you studying?",
-                        value = topics,
+                        value = uiState.topics,
                         placeholder = "e.g. Data Structures, Operating Systems, SQL",
-                        onValueChange = { topics = it }
+                        onValueChange = { viewModel.updateTopics(it) }
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                 }
@@ -103,12 +105,13 @@ class OnboardingActivity : ComponentActivity() {
                         Text("4. Select Challenge Difficulty Level", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.White)
                         Spacer(modifier = Modifier.height(10.dp))
                         levels.forEach { level ->
-                            val isSelected = selectedLevel == level.split(" / ")[0]
+                            val levelShort = level.split(" / ")[0]
+                            val isSelected = uiState.difficulty == levelShort
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 4.dp)
-                                    .clickable { selectedLevel = level.split(" / ")[0] },
+                                    .clickable { viewModel.updateDifficulty(levelShort) },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = if (isSelected) Color.White.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.05f)
@@ -121,7 +124,7 @@ class OnboardingActivity : ComponentActivity() {
                                 ) {
                                     RadioButton(
                                         selected = isSelected,
-                                        onClick = { selectedLevel = level.split(" / ")[0] },
+                                        onClick = { viewModel.updateDifficulty(levelShort) },
                                         colors = RadioButtonDefaults.colors(selectedColor = Color.White, unselectedColor = Color.Gray)
                                     )
                                     Spacer(modifier = Modifier.width(12.dp))
@@ -135,24 +138,11 @@ class OnboardingActivity : ComponentActivity() {
 
                 item {
                     Button(
-                        onClick = {
-                            val finalName = if (name.isBlank()) "Focused Mind" else name.trim()
-                            val finalProf = if (profession.isBlank()) "Software Engineer" else profession.trim()
-                            val finalTopics = if (topics.isBlank()) "Data Structures, Algorithms" else topics.trim()
-
-                            settingsManager.setUserName(finalName)
-                            settingsManager.setUserProfession(finalProf)
-                            settingsManager.setUserTopics(finalTopics)
-                            settingsManager.setDifficultyLevel(selectedLevel)
-                            settingsManager.setCustomSubject(finalTopics.split(",").firstOrNull()?.trim() ?: finalTopics)
-                            settingsManager.setOnboardingCompleted(true)
-
-                            onFinished()
-                        },
+                        onClick = { viewModel.submitOnboarding(onFinished) },
                         modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-                        enabled = name.isNotBlank() && profession.isNotBlank() && topics.isNotBlank()
+                        enabled = uiState.name.isNotBlank() && uiState.profession.isNotBlank() && uiState.topics.isNotBlank()
                     ) {
                         Text("Get Started & Protect Focus", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }

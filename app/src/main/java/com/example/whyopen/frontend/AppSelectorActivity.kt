@@ -22,7 +22,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.example.whyopen.storage.SettingsManager
+import com.example.whyopen.storage.WhyOpenRepository
 import com.example.whyopen.ui.theme.WhyopenTheme
+import com.example.whyopen.viewmodel.AppSelectorViewModel
 
 data class AppItem(
     val name: String,
@@ -32,24 +34,26 @@ data class AppItem(
 )
 
 class AppSelectorActivity : ComponentActivity() {
-    private lateinit var settingsManager: SettingsManager
+    private lateinit var viewModel: AppSelectorViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        settingsManager = SettingsManager(this)
+        val repository = WhyOpenRepository(SettingsManager(this))
+        viewModel = AppSelectorViewModel(repository)
+        viewModel.loadBlockedApps()
 
         setContent {
             WhyopenTheme {
-                AppSelectorScreen()
+                AppSelectorScreen(viewModel = viewModel)
             }
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun AppSelectorScreen() {
+    fun AppSelectorScreen(viewModel: AppSelectorViewModel) {
+        val uiState by viewModel.uiState.collectAsState()
         val pm = packageManager
-        var searchQuery by remember { mutableStateOf("") }
         
         val apps = remember {
             pm.getInstalledApplications(PackageManager.GET_META_DATA)
@@ -59,15 +63,15 @@ class AppSelectorActivity : ComponentActivity() {
                         name = it.loadLabel(pm).toString(),
                         packageName = it.packageName,
                         info = it,
-                        isSelected = settingsManager.getBlockedApps().contains(it.packageName)
+                        isSelected = uiState.blockedApps.contains(it.packageName)
                     )
                 }
                 .sortedBy { it.name }
         }
 
         val filteredApps = apps.filter { 
-            it.name.contains(searchQuery, ignoreCase = true) || 
-            it.packageName.contains(searchQuery, ignoreCase = true) 
+            it.name.contains(uiState.searchQuery, ignoreCase = true) || 
+            it.packageName.contains(uiState.searchQuery, ignoreCase = true) 
         }
 
         Scaffold(
@@ -86,8 +90,8 @@ class AppSelectorActivity : ComponentActivity() {
         ) { padding ->
             Column(modifier = Modifier.padding(padding)) {
                 OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    value = uiState.searchQuery,
+                    onValueChange = { viewModel.setSearchQuery(it) },
                     placeholder = { Text("Search apps...", color = Color.Gray) },
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     shape = RoundedCornerShape(12.dp),
@@ -103,7 +107,7 @@ class AppSelectorActivity : ComponentActivity() {
 
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(filteredApps) { app ->
-                        var selected by remember { mutableStateOf(app.isSelected) }
+                        val selected = uiState.blockedApps.contains(app.packageName)
                         
                         Row(
                             modifier = Modifier
@@ -130,8 +134,7 @@ class AppSelectorActivity : ComponentActivity() {
                             Switch(
                                 checked = selected,
                                 onCheckedChange = { isChecking ->
-                                    selected = isChecking
-                                    settingsManager.setAppBlocked(app.packageName, isChecking)
+                                    viewModel.toggleAppBlocked(app.packageName, isChecking)
                                 },
                                 colors = SwitchDefaults.colors(
                                     checkedThumbColor = Color.White,

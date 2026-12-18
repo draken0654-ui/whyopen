@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -28,13 +27,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.example.whyopen.backend.AppAccessibilityService
 import com.example.whyopen.storage.SettingsManager
+import com.example.whyopen.storage.WhyOpenRepository
 import com.example.whyopen.ui.theme.WhyopenTheme
-import androidx.core.net.toUri
+import com.example.whyopen.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity() {
-    private lateinit var settingsManager: SettingsManager
+    private lateinit var viewModel: MainViewModel
 
     private var accessibilityEnabled by mutableStateOf(false)
     private var overlayEnabled by mutableStateOf(false)
@@ -42,12 +43,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        settingsManager = SettingsManager(this)
+        val repository = WhyOpenRepository(SettingsManager(this))
+        viewModel = MainViewModel(repository)
         enableEdgeToEdge()
         
         setContent {
             WhyopenTheme {
                 MainDashboardScreen(
+                    viewModel = viewModel,
                     isAccessibilityEnabled = accessibilityEnabled,
                     isOverlayEnabled = overlayEnabled,
                     isUsageAccessEnabled = usageAccessEnabled
@@ -59,6 +62,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         checkPermissions()
+        viewModel.loadDashboardData()
     }
 
     private fun checkPermissions() {
@@ -69,10 +73,13 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     fun MainDashboardScreen(
+        viewModel: MainViewModel,
         isAccessibilityEnabled: Boolean,
         isOverlayEnabled: Boolean,
         isUsageAccessEnabled: Boolean
     ) {
+        val uiState by viewModel.uiState.collectAsState()
+
         Scaffold(
             containerColor = Color.Black
         ) { innerPadding ->
@@ -84,7 +91,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 item {
                     Spacer(modifier = Modifier.height(32.dp))
-                    HeaderSection()
+                    HeaderSection(userName = uiState.userName, userProf = uiState.userProfession)
                     Spacer(modifier = Modifier.height(32.dp))
                 }
 
@@ -94,7 +101,12 @@ class MainActivity : ComponentActivity() {
                 }
 
                 item {
-                    StatsGrid()
+                    StatsGrid(
+                        savedTime = "${uiState.savedTimeMins}m",
+                        streak = "${uiState.streakDays} Days",
+                        blockedToday = "${uiState.blockedToday}",
+                        focusScore = "${uiState.focusScore}"
+                    )
                     Spacer(modifier = Modifier.height(32.dp))
                 }
 
@@ -151,10 +163,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    fun HeaderSection() {
-        val userName = remember { settingsManager.getUserName() }
-        val userProf = remember { settingsManager.getUserProfession() }
-
+    fun HeaderSection(userName: String, userProf: String) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("Welcome back,", style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.6f))
@@ -196,16 +205,16 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    fun StatsGrid() {
+    fun StatsGrid(savedTime: String, streak: String, blockedToday: String, focusScore: String) {
         Column {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                StatCard(modifier = Modifier.weight(1f), label = "Saved Time", value = "${settingsManager.getTotalSavedTime()}m", icon = Icons.Default.Timer, color = Color.White)
-                StatCard(modifier = Modifier.weight(1f), label = "Streak", value = "${settingsManager.getFocusStreak()} Days", icon = Icons.Default.Whatshot, color = Color.White)
+                StatCard(modifier = Modifier.weight(1f), label = "Saved Time", value = savedTime, icon = Icons.Default.Timer, color = Color.White)
+                StatCard(modifier = Modifier.weight(1f), label = "Streak", value = streak, icon = Icons.Default.Whatshot, color = Color.White)
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                StatCard(modifier = Modifier.weight(1f), label = "Blocked Today", value = "${settingsManager.getBlockedAttemptsToday()}", icon = Icons.Default.Block, color = Color.White)
-                StatCard(modifier = Modifier.weight(1f), label = "Focus Score", value = "${settingsManager.getDailyFocusScore()}", icon = Icons.Default.AutoGraph, color = Color.White)
+                StatCard(modifier = Modifier.weight(1f), label = "Blocked Today", value = blockedToday, icon = Icons.Default.Block, color = Color.White)
+                StatCard(modifier = Modifier.weight(1f), label = "Focus Score", value = focusScore, icon = Icons.Default.AutoGraph, color = Color.White)
             }
         }
     }

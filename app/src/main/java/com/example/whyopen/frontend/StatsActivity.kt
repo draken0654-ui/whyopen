@@ -21,27 +21,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.whyopen.storage.DayStats
 import com.example.whyopen.storage.SettingsManager
+import com.example.whyopen.storage.WhyOpenRepository
 import com.example.whyopen.ui.theme.WhyopenTheme
+import com.example.whyopen.viewmodel.StatsViewModel
 
 class StatsActivity : ComponentActivity() {
-    private lateinit var settingsManager: SettingsManager
+    private lateinit var viewModel: StatsViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        settingsManager = SettingsManager(this)
+        val repository = WhyOpenRepository(SettingsManager(this))
+        viewModel = StatsViewModel(repository)
+        viewModel.loadStats()
+
         setContent {
             WhyopenTheme {
-                StatsScreen()
+                StatsScreen(viewModel = viewModel)
             }
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun StatsScreen() {
-        val weeklyActivity = remember { settingsManager.getWeeklyActivity() }
-        val distractingApps = remember { settingsManager.getMostDistractingApps() }
-        var selectedDay by remember { mutableStateOf(weeklyActivity.lastOrNull()) }
+    fun StatsScreen(viewModel: StatsViewModel) {
+        val uiState by viewModel.uiState.collectAsState()
 
         Scaffold(
             topBar = {
@@ -65,7 +68,7 @@ class StatsActivity : ComponentActivity() {
             ) {
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
-                    selectedDay?.let { day ->
+                    uiState.selectedDay?.let { day ->
                         AnalyticsCard("Focus Score", "${day.focusScore}/100", day.fullDate)
                     }
                     Spacer(modifier = Modifier.height(24.dp))
@@ -74,7 +77,7 @@ class StatsActivity : ComponentActivity() {
                 item {
                     Text("Weekly Activity", color = Color.White, fontWeight = FontWeight.Bold)
                     Spacer(modifier = Modifier.height(16.dp))
-                    ActivityChart(weeklyActivity, selectedDay) { selectedDay = it }
+                    ActivityChart(uiState.weeklyActivity, uiState.selectedDay) { viewModel.selectDay(it) }
                     Spacer(modifier = Modifier.height(32.dp))
                 }
                 
@@ -83,12 +86,12 @@ class StatsActivity : ComponentActivity() {
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                if (distractingApps.isEmpty()) {
+                if (uiState.distractingApps.isEmpty()) {
                     item {
                         Text("No data yet.", color = Color.White.copy(alpha = 0.4f))
                     }
                 } else {
-                    items(distractingApps) { (pkg, count) ->
+                    items(uiState.distractingApps) { (pkg, count) ->
                         DistractionItem(pkg, count)
                         Spacer(modifier = Modifier.height(8.dp))
                     }
