@@ -1,0 +1,4 @@
+*.html linguist-detectable=false
+*.html linguist-documentation=true
+*.pdf linguist-detectable=false
+*.docx linguist-detectable=false

@@ -1,0 +1,5 @@
+# WhyOpen Backend Dependencies (Standard Python 3 stdlib is used by default)
+# Optional packages if deploying with Flask or gunicorn:
+flask>=3.0.0
+gunicorn>=21.2.0
+python-dotenv>=1.0.0
