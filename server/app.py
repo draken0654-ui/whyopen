@@ -44,6 +44,66 @@ def is_rate_limited(ip_address):
         ip_request_history[ip_address] = valid_timestamps
         return False
 
+def probe_gemini_health():
+    """Performs a lightweight probe to test Gemini API key and quota health."""
+    if not GEMINI_API_KEY:
+        return {
+            "aiService": "Disconnected",
+            "questionGeneration": "Unavailable",
+            "answerVerification": "Unavailable",
+            "status": "KEY_MISSING",
+            "failureReason": "Gemini API key is not configured on the backend server (GEMINI_API_KEY environment variable missing).",
+            "message": "Backend reachable, but Gemini API key is missing."
+        }
+
+    try:
+        call_gemini_api("Ping", temperature=0.0, max_tokens=5)
+        return {
+            "aiService": "Connected",
+            "questionGeneration": "Available",
+            "answerVerification": "Available",
+            "status": "OPERATIONAL",
+            "failureReason": None,
+            "message": "WhyOpen AI Backend Service and Gemini API are operational."
+        }
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 401, 403):
+            return {
+                "aiService": "Disconnected",
+                "questionGeneration": "Unavailable",
+                "answerVerification": "Unavailable",
+                "status": "AUTH_FAILED",
+                "failureReason": f"Gemini API authentication failed (HTTP {e.code}). The backend GEMINI_API_KEY appears invalid or unauthorized.",
+                "message": "Gemini API key invalid."
+            }
+        elif e.code == 429:
+            return {
+                "aiService": "Disconnected",
+                "questionGeneration": "Unavailable",
+                "answerVerification": "Unavailable",
+                "status": "QUOTA_EXCEEDED",
+                "failureReason": "Gemini API quota or rate limit exceeded (HTTP 429). Please check API plan or try again later.",
+                "message": "Gemini API quota exhausted."
+            }
+        else:
+            return {
+                "aiService": "Disconnected",
+                "questionGeneration": "Unavailable",
+                "answerVerification": "Unavailable",
+                "status": "GEMINI_ERROR",
+                "failureReason": f"Gemini API returned error (HTTP {e.code}).",
+                "message": f"Gemini service error (HTTP {e.code})."
+            }
+    except Exception as e:
+        return {
+            "aiService": "Disconnected",
+            "questionGeneration": "Unavailable",
+            "answerVerification": "Unavailable",
+            "status": "GEMINI_ERROR",
+            "failureReason": f"Could not communicate with Gemini API from backend: {str(e)}",
+            "message": "Gemini service unreachable."
+        }
+
 def call_gemini_api(prompt, temperature=0.25, max_tokens=220):
     if not GEMINI_API_KEY:
         raise ValueError("GEMINI_API_KEY environment variable is not set on the backend server.")
@@ -76,9 +136,9 @@ def call_gemini_api(prompt, temperature=0.25, max_tokens=220):
             return text
     except urllib.error.HTTPError as e:
         error_body = e.read().decode('utf-8', errors='ignore')
-        raise ValueError(f"Gemini API returned HTTP {e.code}: {error_body}")
+        raise e
     except Exception as e:
-        raise ValueError(f"Failed to communicate with Gemini API: {str(e)}")
+        raise e
 
 class WhyOpenBackendHandler(BaseHTTPRequestHandler):
     def _send_json(self, status_code, data):
@@ -115,16 +175,8 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/api/status' or self.path == '/health':
-            has_key = bool(GEMINI_API_KEY)
-            ai_service = "Connected" if has_key else "Disconnected"
-            question_gen = "Available" if has_key else "Unavailable"
-            answer_verif = "Available" if has_key else "Unavailable"
-            self._send_json(200, {
-                "aiService": ai_service,
-                "questionGeneration": question_gen,
-                "answerVerification": answer_verif,
-                "message": "WhyOpen AI Backend Service is running."
-            })
+            health_info = probe_gemini_health()
+            self._send_json(200, health_info)
         else:
             self._send_json(404, {"error": "Endpoint not found"})
 
@@ -157,7 +209,7 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
         weak_topics = req_json.get("weakTopics", [])
 
         if not topics:
-            self._send_json(400, {"error": "No learning topics provided"})
+            self._send_json(400, {"error": "No learning topics provided. Add subjects or topics in Settings."})
             return
 
         topics_str = " | ".join(topics)
@@ -208,6 +260,13 @@ Return ONLY valid JSON matching this shape:
                 "hint": hint if hint else None
             }
             self._send_json(200, response_data)
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 401, 403):
+                self._send_json(502, {"error": f"Gemini API key is invalid or unauthorized (HTTP {e.code})."})
+            elif e.code == 429:
+                self._send_json(429, {"error": "Gemini API rate limit exceeded (429). Please try again later."})
+            else:
+                self._send_json(502, {"error": f"Gemini API request failed (HTTP {e.code})."})
         except ValueError as ve:
             self._send_json(502, {"error": str(ve)})
         except Exception as e:
@@ -248,9 +307,9 @@ Return ONLY JSON: {{"isCorrect":true,"feedback":"brief feedback"}}
             self._send_json(502, {"error": f"Answer verification failed on backend: {str(e)}", "isCorrect": False})
 
 def run_server():
-    server_address = ('', PORT)
+    server_address = ('0.0.0.0', PORT)
     httpd = HTTPServer(server_address, WhyOpenBackendHandler)
-    print(f"WhyOpen Backend API Server running on port {PORT}...")
+    print(f"WhyOpen Backend API Server running on 0.0.0.0:{PORT}...")
     print(f"Auth token: {APP_AUTH_TOKEN}")
     print(f"Gemini API key configured: {'YES' if GEMINI_API_KEY else 'NO (Set GEMINI_API_KEY in .env or environment)'}")
     try:

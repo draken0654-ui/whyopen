@@ -5,11 +5,7 @@ plugins {
 
 android {
     namespace = "com.example.whyopen"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.whyopen"
@@ -22,12 +18,20 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Development Mode: Default emulator backend URL and enable developer settings
+            buildConfigField("String", "DEFAULT_BACKEND_URL", "\"http://10.0.2.2:8080\"")
+            buildConfigField("Boolean", "IS_DEVELOPMENT_BUILD", "true")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Production Mode: Permanent production HTTPS endpoint. End users never configure server URLs.
+            buildConfigField("String", "DEFAULT_BACKEND_URL", "\"https://api.whyopen.example.com\"")
+            buildConfigField("Boolean", "IS_DEVELOPMENT_BUILD", "false")
         }
     }
     compileOptions {
@@ -36,6 +40,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
