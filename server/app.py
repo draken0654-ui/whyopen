@@ -20,7 +20,6 @@ def load_dotenv():
 load_dotenv()
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-APP_AUTH_TOKEN = os.environ.get("APP_AUTH_TOKEN", "").strip()
 PORT = int(os.environ.get("PORT", "8080"))
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -166,7 +165,7 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
         self.send_response(status_code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-App-Token')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Frame-Options', 'DENY')
@@ -177,20 +176,11 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self.send_response(204)
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-App-Token')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Frame-Options', 'DENY')
         self.end_headers()
-
-    def check_auth(self):
-        # If APP_AUTH_TOKEN is explicitly set in server environment, verify X-App-Token header
-        if APP_AUTH_TOKEN:
-            token = self.headers.get('X-App-Token', '')
-            if token != APP_AUTH_TOKEN:
-                self._send_json(401, {"error": "Unauthorized: Invalid or missing X-App-Token header"})
-                return False
-        return True
 
     def check_rate_limit(self):
         client_ip = self.client_address[0]
@@ -210,8 +200,6 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Endpoint not found"})
 
     def do_POST(self):
-        if not self.check_auth():
-            return
         if not self.check_rate_limit():
             return
 
