@@ -19,18 +19,19 @@ android {
 
     buildTypes {
         debug {
-            // Development Mode: Default emulator backend URL and enable developer settings
-            buildConfigField("String", "DEFAULT_BACKEND_URL", "\"http://10.0.2.2:8080\"")
+            // Development Mode: Default backend URL and enable developer settings
+            buildConfigField("String", "DEFAULT_BACKEND_URL", "\"https://whyopen.onrender.com\"")
             buildConfigField("Boolean", "IS_DEVELOPMENT_BUILD", "true")
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
             // Production Mode: Permanent production HTTPS endpoint. End users never configure server URLs.
-            buildConfigField("String", "DEFAULT_BACKEND_URL", "\"https://api.whyopen.example.com\"")
+            buildConfigField("String", "DEFAULT_BACKEND_URL", "\"https://whyopen.onrender.com\"")
             buildConfigField("Boolean", "IS_DEVELOPMENT_BUILD", "false")
         }
     }

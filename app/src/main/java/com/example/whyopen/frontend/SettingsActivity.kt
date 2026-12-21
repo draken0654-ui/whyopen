@@ -198,7 +198,7 @@ class SettingsActivity : ComponentActivity() {
                                 Text("Developer Server URL", color = Color.White, fontWeight = FontWeight.Bold)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    "Emulator: http://10.0.2.2:8080 | Physical Device: http://<Computer-LAN-IP>:8080",
+                                    "Server URL: https://whyopen.onrender.com",
                                     color = Color.White.copy(alpha = 0.6f),
                                     fontSize = 11.sp
                                 )
@@ -210,8 +210,8 @@ class SettingsActivity : ComponentActivity() {
                                         backendUrlInput = it
                                         urlValidationError = null
                                     },
-                                    label = { Text("Development Server Base URL") },
-                                    placeholder = { Text("http://10.0.2.2:8080") },
+                                    label = { Text("Server Base URL") },
+                                    placeholder = { Text("https://whyopen.onrender.com") },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
                                     isError = urlValidationError != null,
@@ -237,7 +237,7 @@ class SettingsActivity : ComponentActivity() {
                                         onClick = {
                                             val trimmed = backendUrlInput.trim()
                                             if (!AiQuestionEngine.isValidBackendUrl(trimmed)) {
-                                                urlValidationError = "Invalid URL. Must start with http:// or https:// (e.g. http://192.168.1.5:8080)"
+                                                urlValidationError = "Invalid URL. Must start with http:// or https:// (e.g. https://whyopen.onrender.com)"
                                             } else {
                                                 settingsManager.setBackendUrl(trimmed)
                                                 urlValidationError = null
@@ -269,16 +269,16 @@ class SettingsActivity : ComponentActivity() {
 
                                     OutlinedButton(
                                         onClick = {
-                                            val defaultUrl = "http://10.0.2.2:8080"
+                                            val defaultUrl = "https://whyopen.onrender.com"
                                             backendUrlInput = defaultUrl
                                             settingsManager.setBackendUrl(defaultUrl)
                                             urlValidationError = null
-                                            Toast.makeText(context, "Reset to default emulator URL", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Reset to default URL", Toast.LENGTH_SHORT).show()
                                         },
                                         modifier = Modifier.weight(1f),
                                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White.copy(alpha = 0.7f))
                                     ) {
-                                        Text("Reset Emulator", fontSize = 12.sp)
+                                        Text("Reset Default", fontSize = 12.sp)
                                     }
                                 }
                             }

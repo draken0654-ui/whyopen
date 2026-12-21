@@ -4,8 +4,9 @@ Centrally managed AI backend service for the WhyOpen Android application.
 
 ## 🔒 Security Architecture
 - The Gemini API key is securely stored in environment variables on this backend server (`GEMINI_API_KEY`).
-- Android clients communicate with this backend using an authentication token (`X-App-Token`).
-- Requests are rate-limited per IP to prevent API abuse.
+- Endpoints are protected by IP rate limiting (30 requests / 60 seconds) and payload size limits (64 KB).
+- Input validation and length bounds prevent prompt injection and DoS attacks.
+- Optional server-side token authentication (`APP_AUTH_TOKEN`) is available for private/admin deployments.
 - The Gemini API key is **never** exposed in the Android app source code, APK, or repository.
 
 ## 🚀 Running the Server Locally

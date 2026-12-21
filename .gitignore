@@ -42,7 +42,19 @@ replay_pid*
 .cxx
 local.properties
 .env
+.env.*
+!.env.example
 server/.env
+server/.env.*
+!server/.env.example
+
+# Keystores & Signing Keys
+*.jks
+*.keystore
+*.pem
+*.key
+*.pk8
+
 __pycache__/
 *.pyc
 

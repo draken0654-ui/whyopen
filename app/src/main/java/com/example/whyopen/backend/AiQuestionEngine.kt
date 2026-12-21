@@ -29,15 +29,13 @@ data class ApiStatus(
  */
 object AiQuestionEngine {
     private const val TAG = "WhyOpen_Backend"
-    private const val DEFAULT_BACKEND_URL = "http://10.0.2.2:8080"
-    private const val APP_AUTH_TOKEN = "whyopen_secure_app_token_2026"
+    private const val DEFAULT_BACKEND_URL = "https://whyopen.onrender.com"
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 25_000
 
     const val NO_TOPIC_WARNING = "No learning topics found. Add subjects or topics in Settings."
 
     class BackendException(message: String, cause: Throwable? = null) : Exception(message, cause)
-    typealias GeminiException = BackendException
 
     fun getBackendBaseUrl(settingsManager: SettingsManager): String {
         // In Production Mode (Release builds), always use the permanent production HTTPS endpoint.
@@ -83,7 +81,6 @@ object AiQuestionEngine {
                     connectTimeout = CONNECT_TIMEOUT_MS
                     readTimeout = READ_TIMEOUT_MS
                     setRequestProperty("Accept", "application/json")
-                    setRequestProperty("X-App-Token", APP_AUTH_TOKEN)
                 }
 
                 val status = connection.responseCode
@@ -129,7 +126,7 @@ object AiQuestionEngine {
                     aiService = "Disconnected",
                     questionGeneration = "Unavailable",
                     answerVerification = "Unavailable",
-                    failureReason = "Backend connection refused at '$baseUrl'. Ensure Python server app.py is running on target computer."
+                    failureReason = "Backend connection refused at '$baseUrl'. Ensure the backend server is running and accessible."
                 )
             } catch (e: UnknownHostException) {
                 Log.e(TAG, "Unknown host", e)
@@ -259,7 +256,6 @@ object AiQuestionEngine {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 setRequestProperty("Accept", "application/json")
-                setRequestProperty("X-App-Token", APP_AUTH_TOKEN)
             }
 
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
@@ -273,7 +269,7 @@ object AiQuestionEngine {
                 } catch (_: Exception) { null }
 
                 val message = serverErrorMessage ?: when (status) {
-                    401, 403 -> "Backend authentication failed (HTTP $status). Check client X-App-Token configuration."
+                    401, 403 -> "Backend authentication failed (HTTP $status)."
                     404 -> "Backend endpoint not found (HTTP 404)."
                     429 -> "Rate limit exceeded (HTTP 429). Please wait before trying again."
                     in 500..599 -> "Backend service error (HTTP $status)."

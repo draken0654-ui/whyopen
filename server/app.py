@@ -20,17 +20,25 @@ def load_dotenv():
 load_dotenv()
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-APP_AUTH_TOKEN = os.environ.get("APP_AUTH_TOKEN", "whyopen_secure_app_token_2026").strip()
+APP_AUTH_TOKEN = os.environ.get("APP_AUTH_TOKEN", "").strip()
 PORT = int(os.environ.get("PORT", "8080"))
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+
+# Maximum allowed HTTP request body size (64 KB)
+MAX_REQUEST_BODY_SIZE = 65536
 
 # Rate Limiter: Rate limit requests per IP address (30 requests per 60 seconds)
 RATE_LIMIT_WINDOW = 60
 RATE_LIMIT_MAX_REQUESTS = 30
 ip_request_history = {}
 rate_limit_lock = Lock()
+
+# Health probe caching (cache result for 60 seconds to prevent API quota exhaustion)
+cached_health_status = None
+cached_health_time = 0
+HEALTH_CACHE_TTL = 60
 
 def is_rate_limited(ip_address):
     now = time.time()
@@ -45,20 +53,29 @@ def is_rate_limited(ip_address):
         return False
 
 def probe_gemini_health():
-    """Performs a lightweight probe to test Gemini API key and quota health."""
+    """Performs a lightweight probe to test Gemini API key and quota health with caching."""
+    global cached_health_status, cached_health_time
+
+    now = time.time()
+    if cached_health_status is not None and (now - cached_health_time) < HEALTH_CACHE_TTL:
+        return cached_health_status
+
     if not GEMINI_API_KEY:
-        return {
+        status_data = {
             "aiService": "Disconnected",
             "questionGeneration": "Unavailable",
             "answerVerification": "Unavailable",
             "status": "KEY_MISSING",
-            "failureReason": "Gemini API key is not configured on the backend server (GEMINI_API_KEY environment variable missing).",
+            "failureReason": "Gemini API key is not configured on backend (GEMINI_API_KEY missing).",
             "message": "Backend reachable, but Gemini API key is missing."
         }
+        cached_health_status = status_data
+        cached_health_time = now
+        return status_data
 
     try:
         call_gemini_api("Ping", temperature=0.0, max_tokens=5)
-        return {
+        status_data = {
             "aiService": "Connected",
             "questionGeneration": "Available",
             "answerVerification": "Available",
@@ -68,41 +85,45 @@ def probe_gemini_health():
         }
     except urllib.error.HTTPError as e:
         if e.code in (400, 401, 403):
-            return {
+            status_data = {
                 "aiService": "Disconnected",
                 "questionGeneration": "Unavailable",
                 "answerVerification": "Unavailable",
                 "status": "AUTH_FAILED",
-                "failureReason": f"Gemini API authentication failed (HTTP {e.code}). The backend GEMINI_API_KEY appears invalid or unauthorized.",
+                "failureReason": f"Gemini API authentication failed (HTTP {e.code}).",
                 "message": "Gemini API key invalid."
             }
         elif e.code == 429:
-            return {
+            status_data = {
                 "aiService": "Disconnected",
                 "questionGeneration": "Unavailable",
                 "answerVerification": "Unavailable",
                 "status": "QUOTA_EXCEEDED",
-                "failureReason": "Gemini API quota or rate limit exceeded (HTTP 429). Please check API plan or try again later.",
+                "failureReason": "Gemini API quota or rate limit exceeded (HTTP 429).",
                 "message": "Gemini API quota exhausted."
             }
         else:
-            return {
+            status_data = {
                 "aiService": "Disconnected",
                 "questionGeneration": "Unavailable",
                 "answerVerification": "Unavailable",
                 "status": "GEMINI_ERROR",
-                "failureReason": f"Gemini API returned error (HTTP {e.code}).",
+                "failureReason": f"Gemini API returned HTTP {e.code}.",
                 "message": f"Gemini service error (HTTP {e.code})."
             }
-    except Exception as e:
-        return {
+    except Exception:
+        status_data = {
             "aiService": "Disconnected",
             "questionGeneration": "Unavailable",
             "answerVerification": "Unavailable",
             "status": "GEMINI_ERROR",
-            "failureReason": f"Could not communicate with Gemini API from backend: {str(e)}",
+            "failureReason": "Could not communicate with Gemini API from backend.",
             "message": "Gemini service unreachable."
         }
+
+    cached_health_status = status_data
+    cached_health_time = now
+    return status_data
 
 def call_gemini_api(prompt, temperature=0.25, max_tokens=220):
     if not GEMINI_API_KEY:
@@ -135,7 +156,6 @@ def call_gemini_api(prompt, temperature=0.25, max_tokens=220):
                 raise ValueError("Gemini API returned empty text response.")
             return text
     except urllib.error.HTTPError as e:
-        error_body = e.read().decode('utf-8', errors='ignore')
         raise e
     except Exception as e:
         raise e
@@ -148,6 +168,8 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-App-Token')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'DENY')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -157,13 +179,17 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-App-Token')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'DENY')
         self.end_headers()
 
     def check_auth(self):
-        token = self.headers.get('X-App-Token', '')
-        if APP_AUTH_TOKEN and token != APP_AUTH_TOKEN:
-            self._send_json(401, {"error": "Unauthorized: Invalid or missing X-App-Token header"})
-            return False
+        # If APP_AUTH_TOKEN is explicitly set in server environment, verify X-App-Token header
+        if APP_AUTH_TOKEN:
+            token = self.headers.get('X-App-Token', '')
+            if token != APP_AUTH_TOKEN:
+                self._send_json(401, {"error": "Unauthorized: Invalid or missing X-App-Token header"})
+                return False
         return True
 
     def check_rate_limit(self):
@@ -174,6 +200,9 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
         return True
 
     def do_GET(self):
+        if not self.check_rate_limit():
+            return
+
         if self.path == '/api/status' or self.path == '/health':
             health_info = probe_gemini_health()
             self._send_json(200, health_info)
@@ -187,6 +216,10 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
             return
 
         content_length = int(self.headers.get('Content-Length', 0))
+        if content_length > MAX_REQUEST_BODY_SIZE:
+            self._send_json(413, {"error": "Payload Too Large: Maximum request body size is 64 KB"})
+            return
+
         post_data = self.rfile.read(content_length) if content_length > 0 else b'{}'
         try:
             req_json = json.loads(post_data.decode('utf-8'))
@@ -202,15 +235,24 @@ class WhyOpenBackendHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Endpoint not found"})
 
     def handle_generate_question(self, req_json):
-        topics = req_json.get("topics", [])
-        difficulty = req_json.get("difficulty", "Intermediate")
-        profession = req_json.get("profession", "")
-        previous = req_json.get("previousQuestions", [])
-        weak_topics = req_json.get("weakTopics", [])
-
-        if not topics:
-            self._send_json(400, {"error": "No learning topics provided. Add subjects or topics in Settings."})
+        raw_topics = req_json.get("topics", [])
+        if not isinstance(raw_topics, list):
+            self._send_json(400, {"error": "Invalid payload: 'topics' must be a list of strings."})
             return
+
+        topics = [str(t)[:100].strip() for t in raw_topics if str(t).strip()][:10]
+        if not topics:
+            self._send_json(400, {"error": "No valid learning topics provided. Add subjects or topics in Settings."})
+            return
+
+        difficulty = str(req_json.get("difficulty", "Intermediate"))[:50].strip()
+        profession = str(req_json.get("profession", ""))[:100].strip()
+
+        raw_prev = req_json.get("previousQuestions", [])
+        previous = [str(q)[:200].strip() for q in raw_prev if str(q).strip()][:30] if isinstance(raw_prev, list) else []
+
+        raw_weak = req_json.get("weakTopics", [])
+        weak_topics = [str(wt)[:100].strip() for wt in raw_weak if str(wt).strip()][:10] if isinstance(raw_weak, list) else []
 
         topics_str = " | ".join(topics)
         previous_str = " || ".join(previous) if previous else "None"
@@ -242,46 +284,53 @@ Return ONLY valid JSON matching this shape:
             cleaned_text = raw_response.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
             parsed = json.loads(cleaned_text)
 
-            topic = parsed.get("topic", "").strip()
-            question_text = parsed.get("question", "").strip()
-            answer = parsed.get("answer", "").strip()
-            hint = parsed.get("hint", "").strip()
+            topic = str(parsed.get("topic", "")).strip()
+            question_text = str(parsed.get("question", "")).strip()
+            answer = str(parsed.get("answer", "")).strip()
+            hint = str(parsed.get("hint", "")).strip()
             acceptable = parsed.get("acceptableAnswers", [])
 
             if not question_text or not answer:
                 self._send_json(502, {"error": "Gemini returned incomplete question format."})
                 return
 
+            acc_list = [str(a).strip() for a in acceptable if str(a).strip()][:10] if isinstance(acceptable, list) else []
             response_data = {
                 "topic": topic if topic else topics[0],
                 "question": question_text,
                 "answer": answer,
-                "acceptableAnswers": list(set(acceptable + [answer])) if isinstance(acceptable, list) else [answer],
+                "acceptableAnswers": list(set(acc_list + [answer])),
                 "hint": hint if hint else None
             }
             self._send_json(200, response_data)
         except urllib.error.HTTPError as e:
             if e.code in (400, 401, 403):
-                self._send_json(502, {"error": f"Gemini API key is invalid or unauthorized (HTTP {e.code})."})
+                self._send_json(502, {"error": f"Gemini API authentication failed (HTTP {e.code})."})
             elif e.code == 429:
                 self._send_json(429, {"error": "Gemini API rate limit exceeded (429). Please try again later."})
             else:
                 self._send_json(502, {"error": f"Gemini API request failed (HTTP {e.code})."})
         except ValueError as ve:
             self._send_json(502, {"error": str(ve)})
-        except Exception as e:
-            self._send_json(500, {"error": f"Internal server error: {str(e)}"})
+        except Exception:
+            self._send_json(500, {"error": "Internal server error during question generation."})
 
     def handle_verify_answer(self, req_json):
         question_data = req_json.get("question", {})
-        user_answer = req_json.get("userAnswer", "").strip()
+        if not isinstance(question_data, dict):
+            self._send_json(400, {"error": "Invalid payload: 'question' must be an object."})
+            return
 
-        q_text = question_data.get("text", "")
-        q_answer = question_data.get("answer", "")
-        q_acceptable = " | ".join(question_data.get("acceptableAnswers", []))
+        user_answer = str(req_json.get("userAnswer", "")).strip()[:500]
+
+        q_text = str(question_data.get("text", "")).strip()[:500]
+        q_answer = str(question_data.get("answer", "")).strip()[:200]
+        raw_acc = question_data.get("acceptableAnswers", [])
+        acc_items = [str(a).strip()[:200] for a in raw_acc if str(a).strip()][:10] if isinstance(raw_acc, list) else []
+        q_acceptable = " | ".join(acc_items)
 
         if not q_text or not user_answer:
-            self._send_json(400, {"error": "Missing question text or user answer"})
+            self._send_json(400, {"error": "Missing question text or user answer."})
             return
 
         prompt = f"""
@@ -292,7 +341,7 @@ is unambiguous. Reject vague, partially correct, unrelated, or contradictory ans
 Question: {q_text}
 Expected answer: {q_answer}
 Other accepted answers: {q_acceptable}
-Learner answer: {user_answer[:1000]}
+Learner answer: {user_answer}
 Return ONLY JSON: {{"isCorrect":true,"feedback":"brief feedback"}}
 """.strip()
 
@@ -301,16 +350,15 @@ Return ONLY JSON: {{"isCorrect":true,"feedback":"brief feedback"}}
             cleaned_text = raw_response.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
             parsed = json.loads(cleaned_text)
             is_correct = bool(parsed.get("isCorrect", False))
-            feedback = parsed.get("feedback", "Graded by AI backend")
+            feedback = str(parsed.get("feedback", "Graded by AI backend")).strip()[:200]
             self._send_json(200, {"isCorrect": is_correct, "feedback": feedback})
-        except Exception as e:
-            self._send_json(502, {"error": f"Answer verification failed on backend: {str(e)}", "isCorrect": False})
+        except Exception:
+            self._send_json(502, {"error": "Answer verification failed on backend.", "isCorrect": False})
 
 def run_server():
     server_address = ('0.0.0.0', PORT)
     httpd = HTTPServer(server_address, WhyOpenBackendHandler)
     print(f"WhyOpen Backend API Server running on 0.0.0.0:{PORT}...")
-    print(f"Auth token: {APP_AUTH_TOKEN}")
     print(f"Gemini API key configured: {'YES' if GEMINI_API_KEY else 'NO (Set GEMINI_API_KEY in .env or environment)'}")
     try:
         httpd.serve_forever()

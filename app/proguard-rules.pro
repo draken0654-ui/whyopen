@@ -12,10 +12,7 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Preserve data classes and storage models used for serialization/deserialization
+-keep class com.example.whyopen.backend.Question { *; }
+-keep class com.example.whyopen.backend.ApiStatus { *; }
+-keep class com.example.whyopen.storage.** { *; }

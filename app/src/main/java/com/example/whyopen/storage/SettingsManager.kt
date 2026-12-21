@@ -24,14 +24,8 @@ class SettingsManager(val context: Context) {
         prefs.edit { putString("backend_api_url", url) }
     }
 
-    fun getBackendUrl(): String = prefs.getString("backend_api_url", "http://10.0.2.2:8080") ?: "http://10.0.2.2:8080"
+    fun getBackendUrl(): String = prefs.getString("backend_api_url", "https://whyopen.onrender.com") ?: "https://whyopen.onrender.com"
 
-    // --- AI Question Caching & Sync Preferences ---
-    fun setApiKey(key: String) {
-        prefs.edit { putString("gemini_api_key", key) }
-    }
-
-    fun getApiKey(): String = prefs.getString("gemini_api_key", "") ?: ""
 
     fun saveAiQuestionsJson(json: String) {
         prefs.edit { putString("cached_ai_questions_json", json) }
